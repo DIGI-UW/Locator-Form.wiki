@@ -13,7 +13,7 @@
 1. Install Postgres (tested with Postgres 12)
 1. Open connection to postgres instance
 1. Run `CREATE USER lf_user WITH PASSWORD 'your_password_here';` RECORD  YOUR PASSWORD SOMEWHERE
-1. Run `CREATE DATABASE locator_form;`
+1. Run `CREATE DATABASE locator_form;` as `lf_user`
 1. Run `CREATE SCHEMA locator_form;`
 1. Run `CREATE SCHEMA hapi_fhir;`
 
