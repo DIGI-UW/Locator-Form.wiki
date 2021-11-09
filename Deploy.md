@@ -1,77 +1,122 @@
 # Setting up
 
-## SSL 
-
-### Keystore/Truststore
-1. Generate your cert and key as `./prod/ssl/openelis.org.crt` and `./prod/ssl/openelis.org.key`
-1. Generate your Java keystore from your cert and key as `./prod/ssl/openelis.org.keystore` RECORD  YOUR PASSWORD SOMEWHERE
-1. Generate your Java truststore as `./prod/ssl/openelis.org.truststore` and load in your your cert (this is so all the components know to trust one another, and only one another) RECORD  YOUR PASSWORD SOMEWHERE
-
 ## Installs 
 
-### Postgres
-1. Install Postgres (tested with Postgres 12)
-1. Open connection to postgres instance
-1. Run `CREATE USER lf_user WITH PASSWORD 'your_password_here';` RECORD  YOUR PASSWORD SOMEWHERE
-1. Run `CREATE DATABASE locator_form;` as `lf_user`
-1. Run `CREATE SCHEMA locator_form;`
-1. Run `CREATE SCHEMA hapi_fhir;`
+### Keytool
+1. `sudo apt install default-jdk`
 
 ### Docker
-1. Install Docker 
-1. Install Docker-compose
+1. Install Docker https://www.digitalocean.com/community/tutorials/how-to-install-and-use-docker-on-ubuntu-20-04
+1. Install Docker-compose https://www.digitalocean.com/community/tutorials/how-to-install-and-use-docker-compose-on-ubuntu-20-04
 
-## Fhirstore
+## reCaptcha
 
-### Edit hapi.properties
-1. Copy `./dev/properties/hapi.properties` to `./prod/properties/hapi.properties`
-1. Open `./prod/properties/hapi.properties`
-1. Set `server.ssl.key-store-password` to the password for the keystore 
-1. Set `server.ssl.key-password` to the password for the key
-1. Set `server.ssl.trust-store-password` to the password for the truststore 
-1. Set `server_address` to the current server's address on port 8448 (ex. https://testing.openelisci.org:8448/hapi-fhir-jpaserver/fhir/)
-1. Set `datasource.url` to your db's url, specifying a schema of hapi_fhir(ex. jdbc:postgresql://testing.openelisci.org:5432/locator_form?currentSchema=hapi_fhir)
-1. Set `datasource.username` to lf_user
-1. Set `datasource.password` to the value used when setting up the DB
+1. go to https://www.google.com/recaptcha/admin/create
+1. Label: EDA
+1. Type: reCAPTCHA v2
+1. Domains: list all domains this should work for (will include subdomains)
+1. Owner: the google account that owns this 
+1. submit and keep page open, we will need the keys that are generated
 
-### Edit Server.xml
-1. Copy `./dev/tomcat/hapi_server.xml` to `./prod/properties/hapi_server.xml`
-1. Set `keystorePass` to your keystore's password
-1. Set `truststorePass` to your truststore's password
+## SSL 
 
-## Frontend
+### Frontend Key/Cert 
 
-### Edit .env
-1. Open `./locator-form-frontend/.env`
-1. Set `REACT_APP_DATA_IMPORT_API` to the current server uri at port 8449 (ex. https://testing.openelisci.org:8449)
+These keys/certs are used when users connect to the system. They must be properly signed by a valid CA so they are trusted by browsers. 
+They will be used as a server cert for the react application, the spring boot application, and the keycloak application.
+1. Generate your cert and key as `./prod/ssl/lf_frontend.crt` and `./prod/ssl/lf_frontend.key`
+1. Import your certs and keys into `./prod/ssl/lf_frontend.keystore` RECORD YOUR PASSWORD SOMEWHERE
+> `openssl pkcs12 -export -in ./prod/ssl/lf_frontend.crt -inkey ./prod/ssl/lf_frontend.key -name frontend-cert -out ./prod/ssl/lf_frontend.keystore`
 
-### Edit nginx.conf
-1. Open `./locator-form-frontend/nginx/nginx.conf`
-1. Replace all instances of `host.openelis.org` with the server address  (ex. testing.openelisci.org)
 
-## Backend 
+### Backend Key/Cert
 
-### Edit application.properties
-1. Open `./locator-form-webapp/src/main/resources/application.properties`
-1. Set `spring.profiles.active` to `prod`
+These keys/certs are used to fit into the greater system structure. They should be trusted by remote OE instances that pull data from this system. 
+They will be used as a client cert for the spring boot application, and a server cert for the hapi-fhir-jpaserver
+1. Generate your cert and key as `./prod/ssl/lf.crt` and `./prod/ssl/lf.key`
+1. Import your certs and keys into `./prod/ssl/lf.keystore`  RECORD YOUR PASSWORD SOMEWHERE
+> `openssl pkcs12 -export -in ./prod/ssl/lf.crt -inkey ./prod/ssl/lf.key -name backend-cert -out ./prod/ssl/lf.keystore`
 
-### Edit application-prod.properties
-1. Open `./locator-form-webapp/src/main/resources/application-prod.properties`
-1. Set `org.itech.cors.allowedOrigins` to `*`
-1. Set `server.ssl.key-store-password` to the password for the keystore 
-1. Set `server.ssl.key-password` to the password for the key
-1. Set `server.ssl.trust-store-password` to the password for the truststore 
-1. Set `org.itech.locator.form.fhirstore.uri` to the full uri where the fhirstore is located (ex. 
-https://testing.openelisci.org:8448/hapi-fhir-jpaserver/fhir/)
-1. Set `spring.mail.host` to your smtp host
-1. Set `spring.mail.port` to your smtp port
-1. Set `spring.mail.username` to your smtp username
-1. Set `infohighway.uri` to the  full uri of the Info Highway (ex. https://infohighway:8448/query/) 
-1. Set `infohighway.username` to the username for the Info Highway
-1. Set `infohighway.password` to the password for the Info Highway
+
+### Trusted certs
+
+This truststore will make sure that all the components trust each other. It is used by the spring boot application, and the hapi-fhir-jpaserver. It must trust the local certs used, as well as the certs (or CA certs) of any application that pulls from this service (such as remote OE instances)
+
+1. Generate your Java truststore as `./prod/ssl/lf.truststore` RECORD YOUR PASSWORD SOMEWHERE
+> `keytool -import -alias frontend -file ./prod/ssl/lf.crt -keystore ./prod/ssl/lf.truststore`
+
+> `keytool -import -alias backend -file ./prod/ssl/lf_frontend.crt -keystore ./prod/ssl/lf.truststore`
+
+Repeat for any other certs or CAs that need to be trusted
+
+## Configure
+
+1. Run ./configure.sh
+1. Enter all values it prompts for
+
+### Edit ./prod/properties/application.yaml and confirm the following details
+1. Hapi.fhir.server_address should point to the hapi fhir store. In cases where there is a load balancer in front of the server that was specified when running configure.sh, this will need to be changed to the ip address behind the load balancer. The cert used for lf.keystore will need to match this address.
+
+### Edit ./locator-form-frontend/.env and set the following properties
+1. REACT_APP_RECAPTCHA_SITE_KEY=generated recaptcha site key
+
+### Edit ./prod/properties/locatorform-app.properties and set the following properties
+* google.recaptcha.secret
+* spring.mail.host
+* spring.mail.port
+* spring.mail.username
+* spring.mail.password
+* infohighway.uri
+* infohighway.username
+* infohighway.password
+* org.itech.locator.form.filler.id = The id for the Organization in the CS that is responsible for fulfilling orders created by the locator form Organization/uuid
+* org.itech.locator.form.orderer.id = The id for the Organization in the CS that is ordering the orders Organization/uuid
+* org.itech.locator.form.requester.person.id = The id of the Practitioner that is requesting the orders (will be parsed by OE on import to fill the requester field(s)) Practitioner/uuid
+* org.itech.locator.form.location.id = The id of the Location in the CS that we want orders to be imported from (will be parsed by OE to fill the site field(s)) Location/uuid
+* org.itech.locator.form.questionnare.id = The id of the Questionnaire that all QuestionnaireResponses will reference
+
 
 # Building & Running
 1. Run `sudo docker-compose -f docker-compose-production.yml up -d --build`
+
+## Post build config
+1. Create a Provider object in the fhirstore so that imported orders will have a requester. Fill in appropriate values
+> {
+                "resourceType": "Practitioner",
+                "id": "<insert uuiid here>",
+                   "name": [
+                    {
+                        "family": "<insert family name>",
+                        "given": [
+                            "<insert first name>"
+                        ]
+                    }
+                ],
+                "telecom": [
+                    {
+                        "system": "phone",
+                        “value”: “<phone-number>”
+                    },
+                    {
+                        "system": "email",
+                        “value”: “<insert email>”
+                    },
+                    {
+                        "system": "fax",
+                        “value”: “<insert fax>”
+                    }
+                ]
+            }
+1. Put object into fhirstore with postman or curl
+
+## Redeploying
+1. `git stash `
+1. `git pull origin develop`
+1. `git stash pop`
+1. fix any merge conflicts
+1. `git add list-of-conflicted-files`
+1. configure any newly added features
+
 
 
 
