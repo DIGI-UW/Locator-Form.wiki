@@ -14,7 +14,7 @@ A react app that collects and submits data to locator-form-webapp. Secured pages
 Provides authentication/authorization mechanisms for both locator-form-frontend and locator-form.openelis.org
 
 # nginx
-Directs client traffic to the appropriate services. (currently only to locator-form-frontend, but this should be expanded to all the client accessible services)
+Directs client traffic to the appropriate services. (currently only to locator-form-frontend, but this should be expanded to all the client accessible services such as auth.openelis.org and locator-form.openelis.org)
 
 
 
