@@ -116,6 +116,7 @@ Repeat for any other certs or CAs that need to be trusted
 1. fix any merge conflicts
 1. `git add list-of-conflicted-files`
 1. configure any newly added features
+1. add any new roles in keycloak (roles are created on startup based on the contents of realm-export.json, but it doesn't re-import when changes are made)
 
 
 
