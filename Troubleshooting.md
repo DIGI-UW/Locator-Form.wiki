@@ -20,7 +20,12 @@ The following instructions will use files on the server and will require the use
 The following instructions will use files on the server and will require the user be able to ssh into the server and has sudo privileges
 1. ssh into the server 
 1. check that `~/Locator-Form/docker-compose-production.yml` has an entry `locator-form.openelis.org`, and that under that property there is an `extra_hosts` property which contains the value `infohighway.govmu.org:xxx.xxx.xxx.xxx` with the proper ip address. Make sure to keep the right indentation on the file is kept.
-1. save the file and run `sudo docker-compose -f docker-compose-production`
-1. if the search still doesn't work, contact a higher level of support
+1. save the file and run `sudo docker-compose -f docker-compose-production up -d --build` in `~/Locator-Form`
+1. if the search still doesn't work, proceed to the next point
 
+## Attempt restart
+The following instructions will use files on the server and will require the user be able to ssh into the server and has sudo privileges
+1. ssh into the server
+1. `cd` into `~/Locator-Form`
+1. run `sudo docker-compose -f docker-compose-production restart`
 
