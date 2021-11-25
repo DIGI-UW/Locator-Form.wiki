@@ -37,4 +37,7 @@ Some commonly used ones are as follows:
 * locatorForm.flightNumber
 * locatorForm.seatNumber
 
+# Notes :
+After editing `prod/properties/locatorform-app.properties`, the project must be re-launched to take the new parameters (`sudo docker-compose -f docker-compose-production.yml restart`)
+
 
