@@ -20,7 +20,7 @@ To configure these properties, edit/add any of the following properties in `prod
 To enable the use of Velocity's template service for mail messages, set the following property to `true` in `prod/properties/locatorform-app.properties`
 * org.itech.velocity.useVelocity=true
 
-The template message can be changed by opening and editing the file `prod/velocity/traveller_notification_email.vm` 
+The template message can be changed by opening and editing the file `prod/velocity/traveller_notification_email.vm`. plain text is the default, but if the file starts with `<!DOCTYPE>` or `<html>` then the content type will be set to text/html
 
 Any and all properties that are submitted to the EDA can be added in the template file with the notation `$locatorForm.propertyName` (ex.  `Hello $locatorForm.firstName` will output `Hello Clarice` if a user named Clarice were to submit the form). For more advanced templating with Velocity, visit [the Velocity user guide](https://velocity.apache.org/engine/1.7/user-guide.html)
 
