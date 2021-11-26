@@ -2,6 +2,8 @@
 
 Locator-Form-Frontend is a client facing React application that provides the views/functionality that is presented to users. We use many react libraries to provide this functionality. Of note are: Formik, Yup, React-intl, Material-UI, React-select, Fontawesome, React-router, React-google-recaptcha, and Keycloak-js
 
+This application communicates with the locator-form-webapp, and keycloak
+
 # Project Structure
 ## ./node_modules/
 contains all the libraries that are installed via npm for the project
