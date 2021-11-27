@@ -1,1 +1,26 @@
-TODO
+There are many property files that are used when configuring the project, depending on which component needs to be configured, for which environment, and for how it should affect the build.
+
+# Properties for locator-form-webapp
+
+this project has many property files. The main one that is picked up is under `./locator-form-webapp/src/main/resources/application.properties`. The value for `spring.profiles.active` that is set here will determine which other property file will be used (ie if `spring.profiles.active=prod` is set, then `./locator-form-webapp/src/main/resources/application-prod.properties` will be read as well).
+
+Any changes to these files under `./locator-form-webapp/src/main/resources/` will require the project be built and redeployed.
+
+Another file that can be used for configuring this service in production is located at `./prod/properties/locatorform-app.properties`. This file is useful for making quick changes to production environments as it doesn't require the project to be rebuilt, just restarted.
+
+Some configuration properties are defined by other projects. We will not go into details for the configuration of these, but will make a quick summary of what they pertain to.
+
+* keycloak.security-constraints* - configuration of authentication and authorization for the api based on keycloak
+* logging.level.org.itech - what level of logging should occur in the org.itech java files
+* org.itech.cors.allowedOrigins - the origins for CORS requests that will be accepted (should correspond with the client accessible address of the frontend application)
+* org.itech.locator.form.fhir.system - the system that will be used for identifiers in the EDA namespace
+* org.openelisglobal.oe.fhir.system - the system that will be used for identifiers in the OE namespace
+* server.port - the https port the api listens on
+* server.http.port - the http port the api listens on (typically unused)
+* server.ssl.* - configuring ssl on the server 
+* spring.profiles.active - the active profile that should be used (dev, prod, etc)
+
+TODO expand
+
+
+
