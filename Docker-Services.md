@@ -1,3 +1,5 @@
+We use docker to build and run our services
+
 # locator-form-data
 A postgres DB that stores data for auth.openelis.org, and fhir.openelis.org. Contains schema keycloak, hapi_fhir, and locator_form
 
