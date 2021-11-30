@@ -28,7 +28,7 @@ Some configuration properties are defined by other projects. We will not go into
 | infohighway.password | the password for querying the infohighway | true | | |
 | infohighway.connectionTimeout | connection timeout for infohighway | false | | int |
 | infohighway.socketTimeout | socket timeout for the infohighway | false | | int |
-| logging.level.org.itech | what level of logging should occur in the org.itech java files | false | DEBUG | DEBUG, INFO, WARN, ERROR |
+| logging.level.org.itech | what level of logging should occur in the org.itech java files | false | DEBUG | TRACE, DEBUG, INFO, WARN, ERROR, FATAL, OFF |
 | org.itech.cors.allowCredentials | allow credentials for CORS requests | false | true | bool |
 | org.itech.cors.allowedMethods | the methods for CORS requests that will be accepted | false | * | *, GET, PUT, POST, DELETE, TRACE
 | org.itech.cors.allowedOrigins | the origins for CORS requests that will be accepted (should correspond with the client accessible address of the frontend application) | true | | *, https://url/ |
