@@ -1,5 +1,14 @@
 There are many property files that are used when configuring the project, depending on which component needs to be configured, for which environment, and for how it should affect the build.
 
+# Properties for locator-form-frontend
+
+this project is quite straightforward to configure. The only file that configures the react application is `./locator-form-frontend/.env`. Changes to this file will require the project be rebuilt and redeployed.
+
+| property | description | required | default | values |
+| --- | --- | --- | --- | --- |
+| REACT_APP_DATA_IMPORT_API | the url of the locator-form-webapp that this will talk to | true | | https://url:port |
+| REACT_APP_RECAPTCHA_SITE_KEY | the public site key for recaptcha services | true | | |
+
 # Properties for locator-form-webapp
 
 this project has many property files. The main one that is picked up is under `./locator-form-webapp/src/main/resources/application.properties`. The value for `spring.profiles.active` that is set here will determine which other property file will be used (ie if `spring.profiles.active=prod` is set, then `./locator-form-webapp/src/main/resources/application-prod.properties` will be read as well).
@@ -44,7 +53,17 @@ Some configuration properties are defined by other projects. We will not go into
 | server.ssl.* | configuring ssl on the server | true | | |
 | spring.profiles.active | the active profile that should be used | false | prod | dev, prod |
 
+# Properties for keycloak
+Keycloak is primarily configured via the GUI. Files that are used for setup configuration are located in `./prod/keycloak/` and include: admin account creation instructions, db connection information, and primary realm import.
 
+# Properties for hapi-fhir-jpaserver
+Hapi-fhir-jpaserver is configured extensively with the file `./prod/properties/applicattion.yaml`. Instructions for this configuration are best found in the jpa server documentation. This server must also be configured via tomcat which is located in `./prod/tomcat/hapi_server.xml`.
+
+# Properties for nginx
+NGINX is configured via the files under `./prod/nginx/`. Consult NGINX docs for full configuration options.
+
+# Properties for postgres
+Postgres is configured using the files under `./prod/database/`. This configuration takes place once upon container creation and subsequent changes will be ignored.
 
 
 
